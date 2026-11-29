@@ -1,0 +1,40 @@
+
+name: Extract Driver App ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          if [ ! -f "DriverApp.zip" ]; then
+            echo "DriverApp.zip not found in repository root"
+            exit 1
+          fi
+
+          mkdir extracted
+          unzip -oq DriverApp.zip -d extracted
+          cp -a extracted/. .
+          rm -rf extracted
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Extract Driver App ZIP"
+            git push
+          fi
