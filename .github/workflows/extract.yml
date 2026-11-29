@@ -17,14 +17,9 @@ jobs:
 
       - name: Extract ZIP
         run: |
-          if [ ! -f "DriverApp.zip" ]; then
-            echo "DriverApp.zip not found in repository root"
-            exit 1
-          fi
-
           mkdir extracted
           unzip -oq DriverApp.zip -d extracted
-          cp -a extracted/. .
+          rsync -a --exclude='.github/' extracted/ ./
           rm -rf extracted
 
       - name: Commit extracted files
@@ -33,8 +28,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "No changes to commit"
+            echo "No changes"
           else
-            git commit -m "Extract Driver App ZIP"
+            git commit -m "Extract Driver App source files"
             git push
           fi
